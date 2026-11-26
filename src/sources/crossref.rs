@@ -142,12 +142,12 @@ pub fn parse_work(v: &Value) -> Option<Work> {
         .and_then(Value::as_array)
         .map(|arr| {
             arr.iter()
-                .filter_map(|a| {
+                .map(|a| {
                     let given = a.get("given").and_then(Value::as_str);
                     let family = a.get("family").and_then(Value::as_str);
                     let name = a.get("name").and_then(Value::as_str);
                     let joined = text::author_name(given, family, name);
-                    Some(text::collapse_ws(&text::decode_entities(&joined)))
+                    text::collapse_ws(&text::decode_entities(&joined))
                 })
                 .filter(|s| !s.is_empty())
                 .collect()

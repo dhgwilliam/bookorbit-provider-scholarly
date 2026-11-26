@@ -120,8 +120,7 @@ pub fn decode_entities(s: &str) -> String {
         .replace_all(&basic, |caps: &regex::Captures| {
             let code = caps
                 .get(1)
-                .map(|m| u32::from_str_radix(m.as_str(), 16).ok())
-                .flatten()
+                .and_then(|m| u32::from_str_radix(m.as_str(), 16).ok())
                 .or_else(|| caps.get(2).and_then(|m| m.as_str().parse::<u32>().ok()));
             match code.and_then(char::from_u32) {
                 Some(c) => c.to_string(),

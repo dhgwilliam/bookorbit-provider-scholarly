@@ -59,7 +59,7 @@ fn score(w: &Work, query: &str, query_tokens: &[&str], author_tokens: &[String])
         return None;
     }
 
-    let title_score = title_score(&query, &title);
+    let title_score = title_score(query, &title);
 
     let author_score = author_score(w, author_tokens);
     // When the client names an author and nobody matches, the result is a

@@ -44,6 +44,7 @@ pub struct CoverRenderer {
 }
 
 impl CoverRenderer {
+    #[allow(clippy::new_without_default)] // panics on bad bundled fonts; not Default
     pub fn new() -> Self {
         let font = FontArc::try_from_slice(include_bytes!("../assets/DejaVuSans.ttf") as &[u8])
             .expect("bundled DejaVuSans.ttf");

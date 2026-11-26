@@ -141,7 +141,7 @@ async fn info_advertises_the_contract() {
     assert_eq!(info["lookup"], true);
     assert_eq!(info["searchParams"], serde_json::json!(["isbn", "limit"]));
     assert!(info["supportedFields"].as_array().unwrap().contains(&serde_json::json!("authors")));
-    assert!(info["version"].as_str().unwrap().len() > 0);
+    assert!(!info["version"].as_str().unwrap().is_empty());
     assert_eq!(info["color"], "#1f6feb");
 }
 

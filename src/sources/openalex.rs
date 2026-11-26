@@ -130,13 +130,13 @@ pub fn parse_work(v: &Value) -> Option<Work> {
         .and_then(Value::as_array)
         .map(|arr| {
             arr.iter()
-                .filter_map(|a| {
+                .map(|a| {
                     let display = a
                         .get("author")
                         .and_then(|x| x.get("display_name"))
                         .and_then(Value::as_str);
                     let raw = a.get("raw_author_name").and_then(Value::as_str);
-                    Some(text::collapse_ws(display.or(raw).unwrap_or("")))
+                    text::collapse_ws(display.or(raw).unwrap_or(""))
                 })
                 .filter(|s| !s.is_empty())
                 .collect()
