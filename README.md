@@ -66,6 +66,13 @@ docker build -t scholarly .
 docker run --rm -p 8080:8080 -e CROSSREF_MAILTO=you@example.org scholarly
 ```
 
+Prebuilt multi-arch images (amd64 + arm64) are published to
+`ghcr.io/dhgwilliam/scholarly-provider` when a `v*` tag is pushed:
+
+```bash
+docker run --rm -p 8080:8080 ghcr.io/dhgwilliam/scholarly-provider:0.1.1
+```
+
 Or beside BookOrbit, same compose network, no published port:
 
 ```yaml
@@ -140,4 +147,19 @@ passes when the upstreams are down.
 
 ## License
 
-MIT. DejaVu fonts are bundled from the system font package (Bitstream Vera license).
+MIT — see [LICENSE](LICENSE). Bundled DejaVu fonts: Bitstream Vera license plus
+public-domain additions, see [assets/LICENSE.dejavu](assets/LICENSE.dejavu).
+Test fixtures in `testdata/` are OpenAlex (CC0) and Crossref API responses;
+see [testdata/README.md](testdata/README.md).
+
+## Getting listed in BookOrbit's provider directory
+
+BookOrbit's ready-made provider list reads from
+[`bookorbit-metadata-providers`](https://github.com/bookorbit/bookorbit-metadata-providers).
+To be offered under *Available to install* in every instance, open a PR there
+that adds a `directory.json` entry pointing at the GHCR image. Read BookOrbit's
+[AI usage policy](https://github.com/bookorbit/bookorbit/blob/main/docs/AI_POLICY.md)
+first: AI-assisted contributions must be disclosed in the PR description, and
+images must be human-created or properly licensed (the icon and generated
+covers here are deterministic typography from public metadata, not AI output).
+The provider itself runs anywhere as a sidecar regardless of the directory.
