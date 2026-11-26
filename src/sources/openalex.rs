@@ -131,12 +131,20 @@ pub fn parse_work(v: &Value) -> Option<Work> {
         .map(|arr| {
             arr.iter()
                 .map(|a| {
+                    // raw_author_name is the publisher-deposited form; OpenAlex's
+                    // display_name normalises it and loses hyphens (José-Carlos ->
+                    // José Carlos). Prefer raw unless it is inverted ("Mariátegui,
+                    // José-Carlos") or missing.
+                    let raw = a.get("raw_author_name").and_then(Value::as_str);
                     let display = a
                         .get("author")
                         .and_then(|x| x.get("display_name"))
                         .and_then(Value::as_str);
-                    let raw = a.get("raw_author_name").and_then(Value::as_str);
-                    text::collapse_ws(display.or(raw).unwrap_or(""))
+                    let name = match raw {
+                        Some(r) if !r.is_empty() && !r.contains(',') => r,
+                        _ => display.unwrap_or(""),
+                    };
+                    text::collapse_ws(name)
                 })
                 .filter(|s| !s.is_empty())
                 .collect()

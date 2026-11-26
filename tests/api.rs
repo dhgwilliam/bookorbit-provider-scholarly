@@ -250,6 +250,7 @@ async fn search_finds_the_flagship_paper_from_a_title() {
     let first = &matches[0];
     assert_eq!(first["providerId"], ids::encode_doi(FLAGSHIP_DOI));
     assert!(first["title"].as_str().unwrap().starts_with("Beyond Project Cybersyn"));
+    assert_eq!(first["authors"], serde_json::json!(["José-Carlos Mariátegui"]), "raw_author_name keeps the hyphen OpenAlex's display_name drops");
     assert_eq!(first["publishedYear"], "2025");
     assert_eq!(first["publishedDate"], "2025-05-19");
     assert_eq!(first["languageCode"], "en");
