@@ -1,0 +1,41 @@
+[package]
+name = "scholarly-provider"
+version = "0.1.0"
+edition = "2021"
+description = "Academic metadata provider for BookOrbit: journal articles, books, chapters, theses and conference papers from OpenAlex and Crossref."
+license = "MIT"
+
+[[bin]]
+name = "scholarly"
+path = "src/main.rs"
+
+[dependencies]
+axum = "0.8"
+tokio = { version = "1", features = ["full"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-webpki-roots", "gzip", "json", "http2"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+moka = { version = "0.12", features = ["future"] }
+base64 = "0.22"
+regex = "1"
+strsim = "0.11"
+unicode-normalization = "0.1"
+html2text = "0.14"
+image = { version = "0.25", default-features = false, features = ["png"] }
+imageproc = "0.25"
+ab_glyph = "0.2"
+sha2 = "0.10"
+url = "2"
+async-trait = "0.1"
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1
