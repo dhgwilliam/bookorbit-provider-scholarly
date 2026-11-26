@@ -129,6 +129,95 @@ async fn get_bytes(
     (status, headers, body.to_vec())
 }
 
+/// A source that always fails a given way — for the failure-contract tests.
+#[derive(Clone, Copy)]
+enum FailKind {
+    RateLimited,
+    Network,
+}
+
+#[derive(Clone, Copy)]
+struct FailingSource(FailKind);
+
+fn fail(kind: FailKind) -> UpstreamError {
+    match kind {
+        FailKind::RateLimited => UpstreamError::RateLimited { retry_after: 30 },
+        FailKind::Network => UpstreamError::Network("boom".into()),
+    }
+}
+
+#[async_trait::async_trait]
+impl Source for FailingSource {
+    async fn search(
+        &self,
+        _title: &str,
+        _author: &str,
+        _limit: usize,
+    ) -> Result<Vec<Work>, UpstreamError> {
+        Err(fail(self.0))
+    }
+    async fn by_id(&self, _id: &str) -> Result<Option<Work>, UpstreamError> {
+        Err(fail(self.0))
+    }
+    async fn by_doi(&self, _doi: &str) -> Result<Option<Work>, UpstreamError> {
+        Err(fail(self.0))
+    }
+    async fn by_isbn(&self, _isbn: &str) -> Result<Vec<Work>, UpstreamError> {
+        Err(fail(self.0))
+    }
+}
+
+fn empty_fixture() -> FixtureSource {
+    FixtureSource {
+        search: vec![],
+        works: vec![],
+        isbn: vec![],
+    }
+}
+
+#[tokio::test]
+async fn upstream_rate_limit_becomes_429_with_retry_after() {
+    let app = App::with_sources(
+        test_config(),
+        Box::new(FailingSource(FailKind::RateLimited)),
+        Box::new(FailingSource(FailKind::RateLimited)),
+    )
+    .router();
+    let (status, headers, body) = get(app, "/search?query=Beyond%20Project%20Cybersyn", None).await;
+    assert_eq!(status, StatusCode::TOO_MANY_REQUESTS);
+    assert_eq!(headers.get(header::RETRY_AFTER).unwrap(), "30");
+    let value: Value = serde_json::from_str(&body).unwrap();
+    assert!(value["error"].as_str().is_some());
+}
+
+#[tokio::test]
+async fn upstream_failure_falls_back_and_marks_partial() {
+    let app = App::with_sources(
+        test_config(),
+        Box::new(FailingSource(FailKind::Network)),
+        Box::new(empty_fixture()),
+    )
+    .router();
+    let (status, _, body) = get(app, "/search?query=Beyond%20Project%20Cybersyn", None).await;
+    assert_eq!(status, StatusCode::OK);
+    // An empty list from a fallback is "not found" for this query, but the
+    // answer is marked partial so BookOrbit does not cache it as complete.
+    assert_eq!(body, r#"{"matches":[],"partial":true}"#);
+}
+
+#[tokio::test]
+async fn lookup_upstream_failure_is_502_not_empty() {
+    let app = App::with_sources(
+        test_config(),
+        Box::new(FailingSource(FailKind::Network)),
+        Box::new(empty_fixture()),
+    )
+    .router();
+    let encoded = ids::encode_doi(FLAGSHIP_DOI);
+    let (status, _, _) = get(app, &format!("/book/{encoded}"), None).await;
+    assert_eq!(status, StatusCode::BAD_GATEWAY);
+}
+
 #[tokio::test]
 async fn info_advertises_the_contract() {
     let (app, _) = router();
