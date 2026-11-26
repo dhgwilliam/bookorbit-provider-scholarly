@@ -1,5 +1,9 @@
 # scholarly
 
+[![Publish](https://github.com/dhgwilliam/bookorbit-provider-scholarly/actions/workflows/publish.yml/badge.svg)](https://github.com/dhgwilliam/bookorbit-provider-scholarly/actions/workflows/publish.yml)
+[![GitHub release](https://img.shields.io/github/v/release/dhgwilliam/bookorbit-provider-scholarly)](https://github.com/dhgwilliam/bookorbit-provider-scholarly/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
 An external metadata provider for [BookOrbit](https://github.com/bookorbit/bookorbit) that
 answers metadata searches from the scholarly record: **journal articles, monographs, edited
 volumes, book chapters, theses and conference papers**, fetched from
@@ -11,8 +15,24 @@ academic PDFs. Drop `Beyond Project Cybersyn — Mariátegui (2025).pdf` into yo
 provider finds:
 
 > **Beyond Project Cybersyn: Tracing the Influence of Stafford Beer Projects and Ideas in Latin America**
-> José Carlos Mariátegui · *Systemic Practice and Action Research* 38(2), article 9 · 2025
+> José-Carlos Mariátegui · *Systemic Practice and Action Research* 38(2), article 9 · 2025
 > DOI `10.1007/s11213-025-09717-2` · CC BY 4.0 — with the full abstract, keywords, and a generated cover.
+
+## Related work and prior art
+
+- [BookOrbit's official metadata-provider directory](https://github.com/bookorbit/bookorbit-metadata-providers) —
+  the ready-made retail, regional, manga and audiobook providers this follows.
+- [The book-metadata-provider OpenAPI spec](https://github.com/FlyinPancake/book-metadata-provider) —
+  the shared contract, based on Audiobookshelf's custom-provider API.
+- [Audiobookshelf community providers](https://audiobookshelf.org/docs/documentation/community/community-providers/) —
+  providers built on that same spec.
+- [orbitr](https://pypi.org/project/orbitr/) — a terminal literature-search CLI for arXiv,
+  Semantic Scholar and Zotero (not a BookOrbit provider; its DOI/title dedupe approach was
+  an inspiration here).
+
+As of November 2026, neither BookOrbit's directory nor Audiobookshelf's community list had an
+academic / Crossref / OpenAlex metadata provider, and a repository search found none. This is a
+focused adapter for the scholarly record, not a replacement for the general book sources above.
 
 ## How it works
 
